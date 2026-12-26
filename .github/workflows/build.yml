@@ -23,6 +23,11 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Gradle 8.7 Kur
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+
       - name: APK Derle
         run: |
           ROOT_DIR=$(find proje -name "settings.gradle" -o -name "settings.gradle.kts" | xargs dirname | sort | head -n 1)
@@ -30,11 +35,13 @@ jobs:
           echo "Proje koku: $ROOT_DIR"
           cd "$ROOT_DIR"
           echo "sdk.dir=${ANDROID_HOME:-/usr/local/lib/android/sdk}" > local.properties
-          if [ -f "./gradlew" ]; then
-            ./gradlew assembleDebug --no-daemon
-          else
-            gradle assembleDebug --no-daemon
+
+          if [ ! -f "./gradlew" ]; then
+            gradle wrapper --gradle-version 8.7 --distribution-type bin --no-daemon
           fi
+
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: APK Dosyasini Yukle
         uses: actions/upload-artifact@v5
