@@ -12,7 +12,9 @@ jobs:
 
       - name: Zip Dosyasini Ac
         run: |
-          unzip -o "TutSikiBirik_APK_Projesi (1).zip" -d proje
+          ZIP_FILE=$(ls TutSikiBirik*.zip 2>/dev/null | head -n 1)
+          test -n "$ZIP_FILE"
+          unzip -o "$ZIP_FILE" -d proje
           find proje -name "gradlew" -exec chmod +x {} \;
 
       - name: Java Kur
@@ -21,19 +23,17 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Android SDK ve Gradle Ayarla
-        uses: android-actions/setup-android@v3
-
       - name: APK Derle
         run: |
-          PROJE_DIZINI=$(find proje -name "build.gradle" -o -name "build.gradle.kts" | xargs dirname | sort | head -n 1)
-          echo "Proje dizini: $PROJE_DIZINI"
-          cd "$PROJE_DIZINI"
-          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          ROOT_DIR=$(find proje -name "settings.gradle" -o -name "settings.gradle.kts" | xargs dirname | sort | head -n 1)
+          test -n "$ROOT_DIR"
+          echo "Proje koku: $ROOT_DIR"
+          cd "$ROOT_DIR"
+          echo "sdk.dir=${ANDROID_HOME:-/usr/local/lib/android/sdk}" > local.properties
           if [ -f "./gradlew" ]; then
-            ./gradlew assembleDebug
+            ./gradlew assembleDebug --no-daemon
           else
-            gradle assembleDebug
+            gradle assembleDebug --no-daemon
           fi
 
       - name: APK Dosyasini Yukle
