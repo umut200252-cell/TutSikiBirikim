@@ -34,6 +34,27 @@ jobs:
           test -n "$ROOT_DIR"
           echo "Proje koku: $ROOT_DIR"
           cd "$ROOT_DIR"
+
+          cat <<'EOF' > settings.gradle
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.PREFER_PROJECT)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+
+          rootProject.name = "TutSikiBirik"
+          include ':app'
+          EOF
+
           echo "sdk.dir=${ANDROID_HOME:-/usr/local/lib/android/sdk}" > local.properties
 
           if [ ! -f "./gradlew" ]; then
