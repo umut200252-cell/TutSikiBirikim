@@ -53,6 +53,20 @@ jobs:
             'rootProject.name = "TutSikiBirik"' \
             "include ':app'" > settings.gradle
 
+          cat <<'EOF' > init.gradle
+          allprojects {
+              configurations.configureEach {
+                  resolutionStrategy.eachDependency { details ->
+                      if (details.requested.group == 'org.jetbrains.kotlin' &&
+                          details.requested.name.startsWith('kotlin-stdlib')) {
+                          details.useVersion '1.8.22'
+                          details.because 'Resolve duplicate kotlin-stdlib-jdk7/jdk8 classes with 1.8.22'
+                      }
+                  }
+              }
+          }
+          EOF
+
           echo "sdk.dir=${ANDROID_HOME:-/usr/local/lib/android/sdk}" > local.properties
 
           if [ ! -f "./gradlew" ]; then
@@ -60,7 +74,7 @@ jobs:
           fi
 
           chmod +x ./gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew --init-script init.gradle assembleDebug --no-daemon --stacktrace
 
       - name: APK Dosyasini Yukle
         uses: actions/upload-artifact@v5
